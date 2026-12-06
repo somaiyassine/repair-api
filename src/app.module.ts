@@ -8,6 +8,7 @@ import { DevicesModule } from './devices/devices.module.js';
 import { Device } from './devices/entities/device.entity.js';
 import { Intervention } from './interventions/entities/intervention.entity.js';
 import { SparePart } from './parts/entities/spare-part.entity.js';
+import { PartsModule } from './parts/parts.module.js';
 import { User } from './users/entities/user.entity.js';
 import { UsersModule } from './users/users.module.js';
 
@@ -31,6 +32,7 @@ import { UsersModule } from './users/users.module.js';
     UsersModule,
     AuthModule,
     DevicesModule,
+    PartsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
