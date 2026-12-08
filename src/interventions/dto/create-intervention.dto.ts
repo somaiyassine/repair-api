@@ -1,5 +1,13 @@
 import { Type } from 'class-transformer';
-import { IsArray, IsInt, IsNotEmpty, IsPositive, IsString, ValidateNested } from 'class-validator';
+import {
+  ArrayUnique,
+  IsArray,
+  IsInt,
+  IsNotEmpty,
+  IsPositive,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
 import { InterventionPartDto } from './intervention-part.dto.js';
 
 export class CreateInterventionDto {
@@ -12,6 +20,11 @@ export class CreateInterventionDto {
   description: string;
 
   @IsArray()
+  // Une même pièce ne doit apparaître qu'une fois (utiliser quantity),
+  // sinon la table de jointure reçoit un doublon -> erreur 500.
+  @ArrayUnique((part: InterventionPartDto) => part.partId, {
+    message: 'Chaque partId doit être unique dans parts (utilisez quantity)',
+  })
   @ValidateNested({ each: true })
   @Type(() => InterventionPartDto)
   parts: InterventionPartDto[];

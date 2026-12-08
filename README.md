@@ -1,118 +1,184 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Repair API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+**Réalisé par :** Yassine Somai & Ghaith Bejaoui
+**Classe :** 1ère M-ISIDS · DS2 Mini-Projet, Dev. Backend 
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+API REST pour une société de réparation et de reconditionnement d'appareils électroniques.
 
-## Description
+- Les **managers (ADMIN)** gèrent le stock de pièces et les comptes utilisateurs.
+- Les **techniciens (TECH)** enregistrent les appareils, effectuent les réparations et en mettent à jour le statut.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+| Module | Développé par |
+|---|---|
+| 1. Authentification & Utilisateurs | Yassine Somai |
+| 2. Gestion du stock (Parts) | Yassine Somai |
+| 3. Gestion des appareils (Devices) | Ghaith Bejaoui |
+| 4. L'atelier (Interventions) | Ghaith Bejaoui |
 
-## Project setup
+---
 
-```bash
-$ npm install
-```
+## Stack technique
 
-## Compile and run the project
+- **NestJS 12** + TypeScript (ESM)
+- **MySQL / MariaDB** + TypeORM
+- **JWT** (Passport) pour l'authentification, **Bcrypt** pour le hachage des mots de passe
+- **Guards** (`JwtAuthGuard`, `RolesGuard`) pour l'autorisation par rôle
+- **DTOs** validés avec `class-validator` (`ValidationPipe` global)
+
+---
+
+## Installation
+
+Pré-requis : Node.js 20+ et un serveur MySQL ou MariaDB (ex. XAMPP).
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+git clone https://github.com/somaiyassine/repair-api.git
+cd repair-api
+npm install
+cp .env.example .env
 ```
 
-## Run tests
+Remplir `.env` :
+
+| Variable | Rôle |
+|---|---|
+| `PORT` | Port de l'API (défaut `3000`) |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME` | Connexion MySQL |
+| `JWT_SECRET` | Clé de signature des tokens (longue chaîne aléatoire) |
+| `JWT_EXPIRES_IN` | Durée de validité du token (ex. `1d`) |
+| `ADMIN_EMAIL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Premier compte administrateur créé par le seed |
+
+Générer un `JWT_SECRET` :
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-## Deployment
+Créer la base de données :
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+```sql
+CREATE DATABASE repair_api;
+```
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Créer le premier administrateur, puis lancer l'API :
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run seed         # crée l'ADMIN défini dans .env (admin@repair.com / admin123 par défaut)
+npm run start:dev    # http://localhost:3000
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Les tables sont créées automatiquement au démarrage (`synchronize: true`, mode développement).
 
-## Observability
+> **Pourquoi un seed ?** Seul un ADMIN peut créer un autre ADMIN. Le premier administrateur est donc créé par le script `npm run seed`.
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+### Autres commandes
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+```bash
+npm run build        # compilation
+npm run lint         # analyse statique
+npm test             # tests unitaires
+npm run start:prod   # lancer la version compilée
+```
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+---
 
-This project is already instrumented. Create a free account at [observe.nestjs.com](https://observe.nestjs.com), add an application, and paste the generated app key and secret into the `ObserveModule.forRoot()` call in `src/app.module.ts`.
+## Modèle de données
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+```
+User 1 ──── N Intervention N ──── 1 Device
+                   │
+                   N
+                   │
+                SparePart   (Many-to-Many, table intervention_spare_parts)
+```
 
-## Resources
+| Entité | Champs |
+|---|---|
+| **User** | `id`, `email` (unique), `password` (hash bcrypt, jamais renvoyé), `username`, `role` : `ADMIN` \| `TECH` (défaut `TECH`) |
+| **SparePart** | `id`, `name`, `stock`, `price` |
+| **Device** | `id`, `serialNumber` (unique), `brand`, `model`, `status` : `PENDING` \| `REPAIRING` \| `READY`, `grade` : `A` \| `B` \| `C` \| `NONE` (défaut) |
+| **Intervention** | `id`, `date` (auto), `description`, `device`, `technician` (User), `spareParts` (SparePart[]) |
 
-Check out a few resources that may come in handy when working with NestJS:
+Grades : **A** = état comme neuf · **B** = très bon état · **C** = état correct · **NONE** = pas d'état.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+---
 
-## Support
+## Authentification
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+1. `POST /auth/login` renvoie `{ "access_token": "..." }`.
+2. Le token contient l'ID et le rôle de l'utilisateur : `{ "sub": 1, "role": "TECH" }`.
+3. Envoyer le token sur chaque route protégée :
 
-## Stay in touch
+```
+Authorization: Bearer <access_token>
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Codes d'erreur : **401** si le token est absent ou invalide, **403** si le rôle n'est pas autorisé.
 
-## License
+---
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## Endpoints
+
+Accès : 🌐 public · 🔑 tout utilisateur connecté · 👑 ADMIN · 🔧 TECH
+
+### Module 1 : Auth & Users
+
+| Méthode | Route | Accès | Body | Réponses |
+|---|---|---|---|---|
+| POST | `/auth/register` | 🌐 | `{ email, username, password, role? }` | 201 · 400 · 409 (email déjà utilisé) |
+| POST | `/auth/login` | 🌐 | `{ email, password }` | 200 `{ access_token }` · 401 |
+| GET | `/users/profile` | 👑 | — | 200 utilisateur connecté · 401 · 403 |
+| GET | `/users` | 👑 | — | 200 liste des comptes |
+
+Pour `/auth/register`, le rôle par défaut est `TECH`. Créer un compte avec `"role": "ADMIN"` exige un token ADMIN, sinon **403**.
+
+### Module 2 : Parts (stock)
+
+| Méthode | Route | Accès | Body | Réponses |
+|---|---|---|---|---|
+| GET | `/parts` | 🔑 | — | 200 |
+| GET | `/parts/:id` | 🔑 | — | 200 · 404 |
+| POST | `/parts` | 👑 | `{ name, stock, price }` | 201 · 400 · 403 · 409 (nom existant) |
+| PATCH | `/parts/:id` | 👑 | `{ name?, stock?, price? }` | 200 · 403 · 404 |
+| DELETE | `/parts/:id` | 👑 | — | 200 · 403 · 404 |
+
+### Module 3 : Devices
+
+| Méthode | Route | Accès | Body | Réponses |
+|---|---|---|---|---|
+| POST | `/devices` | 🔑 | `{ serialNumber, brand, model, grade? }` | 201 (status `PENDING`) · 409 (serialNumber existant) |
+| GET | `/devices` | 🔑 | filtre optionnel `?status=REPAIRING` | 200 |
+| GET | `/devices/:id` | 🔑 | — | 200 · 404 |
+| PATCH | `/devices/:id` | 🔑 | `{ status?, grade?, brand?, model? }` | 200 · 404 |
+| DELETE | `/devices/:id` | 👑 | — | 200 · 403 · 404 |
+
+### Module 4 : Interventions
+
+| Méthode | Route | Accès | Body | Réponses |
+|---|---|---|---|---|
+| POST | `/interventions` | 🔧 | `{ deviceId, description, parts: [{ partId, quantity }] }` | 201 · 400 · 403 (ADMIN) · 404 |
+| GET | `/interventions` | 🔑 | — | 200 (avec device, technicien, pièces) |
+| GET | `/interventions/:id` | 🔑 | — | 200 · 404 |
+
+`POST /interventions` effectue, **dans une seule transaction** :
+1. le technicien connecté (lu dans le JWT) est assigné comme auteur ;
+2. le stock de chaque pièce est vérifié puis décrémenté. En cas de stock insuffisant, l'API renvoie **400** et rien n'est modifié (rollback) ;
+3. le statut de l'appareil passe à `REPAIRING`.
+
+Chaque `partId` ne doit apparaître qu'une fois dans `parts` : utiliser `quantity` pour en prendre plusieurs.
+
+---
+
+## Scénario de validation
+
+| # | Action | Résultat attendu |
+|---|---|---|
+| 1 | Créer un compte technicien (`POST /auth/register`) | 201, rôle `TECH` |
+| 2 | Se connecter en technicien | token TECH |
+| 3 | Créer la pièce « Écran OLED » avec le token TECH | **403 Forbidden** |
+| 4 | Se connecter en ADMIN | token ADMIN |
+| 5 | Créer « Écran OLED », stock 10 | 201 |
+| 6 | Le technicien enregistre un iPhone cassé | 201, statut `PENDING` |
+| 7 | Le technicien crée une intervention sur l'iPhone avec 1 « Écran OLED » | 201, signée par le technicien |
+| 8 | Consulter l'iPhone | statut **`REPAIRING`** |
+| 9 | L'admin consulte le stock | Écran OLED : **9** |
