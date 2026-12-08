@@ -182,3 +182,17 @@ Chaque `partId` ne doit apparaître qu'une fois dans `parts` : utiliser `quantit
 | 7 | Le technicien crée une intervention sur l'iPhone avec 1 « Écran OLED » | 201, signée par le technicien |
 | 8 | Consulter l'iPhone | statut **`REPAIRING`** |
 | 9 | L'admin consulte le stock | Écran OLED : **9** |
+
+### Test automatique du scénario
+
+Ce scénario est automatisé dans [test/scenario.e2e-spec.ts](test/scenario.e2e-spec.ts). Le test vérifie aussi deux règles de `POST /interventions` :
+- un stock insuffisant renvoie **400**, et le stock reste inchangé (rollback) ;
+- un manager ne peut pas créer d'intervention (**403**).
+
+Le test s'exécute contre la vraie base MySQL : la base doit être démarrée et `.env` rempli.
+
+```bash
+npm run test:e2e
+```
+
+Le test crée ses propres comptes et données (préfixés `scenario-` / `SCENARIO`) et les supprime à la fin. Les autres données de la base ne sont pas modifiées.
